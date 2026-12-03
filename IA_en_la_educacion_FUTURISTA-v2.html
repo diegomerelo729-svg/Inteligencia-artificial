@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INTELIGENCIA ARTIFICIAL EN LA EDUCACIÓN | Proyecto Escolar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-black: #07050c;
+      --bg-card: rgba(20, 12, 36, 0.82);
+      --bg-card-hover: rgba(34, 18, 62, 0.94);
+      --purple-deep: #3b0764;
+      --purple-mid: #7e22ce;
+      --purple-bright: #a855f7;
+      --neon-violet: #c084fc;
+      --neon-glow: #d946ef;
+      --text-main: #f5f3ff;
+      --text-muted: #c4b5fd;
+      --text-dim: #9486b8;
+      --border-neon: rgba(192, 132, 252, 0.38);
+      --border-subtle: rgba(168, 85, 247, 0.2);
+      --shadow-neon: 0 0 24px rgba(168, 85, 247, 0.35), 0 0 48px rgba(126, 34, 206, 0.22);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-black);
+      color: var(--text-main);
+      line-height: 1.7;
+      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      -webkit-tap-highlight-color: rgba(192, 132, 252, 0.25);
+    }
+
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(168, 85, 247, 0.24), transparent 42%),
+        radial-gradient(circle at 85% 22%, rgba(217, 70, 239, 0.18), transparent 45%),
+        radial-gradient(circle at 50% 78%, rgba(88, 28, 135, 0.36), transparent 55%),
+        linear-gradient(180deg, #07050c 0%, #0c0716 50%, #07050c 100%);
+      pointer-events: none;
+    }
+
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-image:
+        linear-gradient(to right, rgba(168, 85, 247, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(168, 85, 247, 0.055) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(ellipse at center, black 35%, transparent 88%);
+      pointer-events: none;
+    }
+
+    /* Barra superior de progreso según el apartado actual */
+    .stage-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 11.1%;
+      background: linear-gradient(90deg, var(--purple-bright), var(--neon-glow), var(--neon-violet));
+      box-shadow: 0 0 12px var(--neon-violet);
+      z-index: 1200;
+      transition: width 0.35s ease;
+    }
+
+    /* Navegación */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(8, 5, 15, 0.86);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .nav-container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      text-decoration: none;
+      color: var(--text-main);
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 800;
+      font-size: 0.92rem;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+
+    .brand-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--neon-violet);
+      box-shadow: 0 0 12px var(--neon-violet), 0 0 24px var(--neon-glow);
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: none;
+      list-style: none;
+      gap: 0.3rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .nav-links button.nav-item {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.42rem 0.68rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .nav-links button.nav-item:hover,
+    .nav-links button.nav-item.active {
+      color: #ffffff;
+      background: rgba(168, 85, 247, 0.22);
+      border-color: var(--border-neon);
+      box-shadow: 0 0 14px rgba(168, 85, 247, 0.28);
+    }
+
+    .menu-toggle {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      width: 42px;
+      height: 42px;
+      background: rgba(168, 85, 247, 0.12);
+      border: 1px solid var(--border-neon);
+      border-radius: 10px;
+      cursor: pointer;
+      padding: 9px;
+    }
+
+    .menu-toggle span {
+      display: block;
+      height: 2px;
+      width: 100%;
+      background: var(--neon-violet);
+      border-radius: 2px;
+      transition: var(--transition);
+    }
+
+    .mobile-drawer {
+      display: none;
+      flex-direction: column;
+      background: rgba(11, 7, 21, 0.98);
+      border-bottom: 1px solid var(--border-neon);
+      padding: 0.75rem 1.25rem 1.25rem;
+      gap: 0.35rem;
+    }
+
+    .mobile-drawer.open {
+      display: flex;
+    }
+
+    .mobile-drawer button {
+      text-align: left;
+      background: transparent;
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      padding: 0.7rem 0.9rem;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .mobile-drawer button:hover,
+    .mobile-drawer button.active {
+      background: rgba(168, 85, 247, 0.2);
+      border-color: var(--border-neon);
+      color: var(--neon-violet);
+    }
+
+    @media (min-width: 1024px) {
+      .nav-links {
+        display: flex;
+      }
+      .menu-toggle,
+      .mobile-drawer {
+        display: none !important;
+      }
+    }
+
+    /* Área principal: solo muestra un apartado activo a la vez */
+    main {
+      flex: 1 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+      width: 100%;
+    }
+
+    .view-panel {
+      display: none;
+      padding: 2.6rem 0 3.2rem;
+      animation: panelEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .view-panel.active {
+      display: block;
+    }
+
+    @keyframes panelEnter {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Indicador de apartado actual y botones siguiente / anterior */
+    .stage-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.9rem;
+      margin-bottom: 1.75rem;
+      padding: 0.85rem 1.15rem;
+      border-radius: var(--radius-md);
+      background: rgba(20, 12, 36, 0.72);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .stage-counter {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.78rem;
+      color: var(--neon-violet);
+      letter-spacing: 0.08em;
+      font-weight: 700;
+    }
+
+    .stage-dots {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .stage-dot-btn {
+      width: 26px;
+      height: 8px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(192, 132, 252, 0.22);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .stage-dot-btn.active {
+      width: 38px;
+      background: linear-gradient(90deg, var(--purple-bright), var(--neon-glow));
+      box-shadow: 0 0 12px var(--neon-violet);
+    }
+
+    .step-nav-row {
+      margin-top: 2.2rem;
+      padding-top: 1.4rem;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    /* Portada */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2.2rem;
+      align-items: center;
+    }
+
+    @media (min-width: 900px) {
+      .hero-grid {
+        grid-template-columns: 1.12fr 0.88fr;
+        gap: 2.8rem;
+      }
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 0.9rem;
+      border-radius: 999px;
+      background: rgba(168, 85, 247, 0.14);
+      border: 1px solid var(--border-neon);
+      color: var(--neon-violet);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 1.1rem;
+    }
+
+    .hero-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.85rem, 4.8vw, 3.2rem);
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: 0.02em;
+      background: linear-gradient(135deg, #ffffff 10%, var(--neon-violet) 55%, var(--neon-glow) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 1.1rem;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1rem, 2.1vw, 1.18rem);
+      color: var(--text-muted);
+      margin-bottom: 1.75rem;
+      max-width: 590px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      align-items: center;
+    }
+
+    .btn-neon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      padding: 0.92rem 1.65rem;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--purple-mid), var(--purple-bright), var(--neon-glow));
+      color: #ffffff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: 0.96rem;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 0 22px rgba(168, 85, 247, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: var(--transition);
+      cursor: pointer;
+    }
+
+    .btn-neon:hover {
+      transform: translateY(-2px) scale(1.01);
+      box-shadow: 0 0 32px rgba(217, 70, 239, 0.72), 0 10px 25px rgba(59, 7, 100, 0.65);
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.88rem 1.4rem;
+      border-radius: 14px;
+      background: rgba(24, 12, 46, 0.75);
+      color: var(--neon-violet);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 600;
+      font-size: 0.94rem;
+      border: 1px solid var(--border-neon);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(168, 85, 247, 0.2);
+      color: #ffffff;
+      border-color: var(--neon-violet);
+    }
+
+    /* Marco de ilustración */
+    .visual-frame {
+      position: relative;
+      border-radius: var(--radius-lg);
+      padding: 1px;
+      background: linear-gradient(145deg, rgba(192, 132, 252, 0.65), rgba(88, 28, 135, 0.25), rgba(217, 70, 239, 0.65));
+      box-shadow: var(--shadow-neon);
+      overflow: hidden;
+      transition: var(--transition);
+    }
+
+    .visual-frame:hover {
+      transform: translateY(-3px);
+    }
+
+    .visual-inner {
+      background: linear-gradient(180deg, rgba(17, 9, 31, 0.96), rgba(10, 6, 19, 0.98));
+      border-radius: calc(var(--radius-lg) - 1px);
+      overflow: hidden;
+    }
+
+    .visual-caption {
+      padding: 0.82rem 1.1rem;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .tag-chip {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--neon-violet);
+      background: rgba(168, 85, 247, 0.16);
+      border: 1px solid rgba(192, 132, 252, 0.3);
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .section-header {
+      margin-bottom: 1.85rem;
+    }
+
+    .section-kicker {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--neon-violet);
+      margin-bottom: 0.45rem;
+      display: block;
+    }
+
+    .section-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.45rem, 3.4vw, 2.15rem);
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.25;
+      margin-bottom: 0.65rem;
+    }
+
+    .section-lead {
+      color: var(--text-muted);
+      font-size: 1.02rem;
+      max-width: 780px;
+    }
+
+    .glass-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.55rem;
+      backdrop-filter: blur(10px);
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .glass-card:hover {
+      transform: translateY(-4px);
+      background: var(--bg-card-hover);
+      border-color: var(--border-neon);
+      box-shadow: 0 12px 30px rgba(126, 34, 206, 0.28);
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.8rem;
+      align-items: center;
+    }
+
+    @media (min-width: 860px) {
+      .split-grid {
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 2.3rem;
+      }
+      .split-grid.reverse .split-media {
+        order: -1;
+      }
+    }
+
+    .cards-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.35rem;
+    }
+
+    @media (min-width: 680px) {
+      .cards-grid-3 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .cards-grid-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .cards-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.4rem;
+    }
+
+    @media (min-width: 820px) {
+      .cards-grid-2 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .stat-number {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(2.1rem, 4.5vw, 2.85rem);
+      font-weight: 900;
+      line-height: 1.1;
+      background: linear-gradient(90deg, #ffffff, var(--neon-violet), var(--neon-glow));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+      font-weight: 700;
+      color: #ffffff;
+      font-size: 1.04rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .stat-desc {
+      color: var(--text-muted);
+      font-size: 0.94rem;
+    }
+
+    .disclaimer-box {
+      margin-top: 1.45rem;
+      padding: 1.1rem 1.3rem;
+      border-radius: var(--radius-md);
+      background: rgba(126, 34, 206, 0.16);
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      color: var(--text-main);
+      font-size: 0.94rem;
+      display: flex;
+      gap: 0.8rem;
+      align-items: flex-start;
+    }
+
+    .disclaimer-icon {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      color: var(--neon-violet);
+      margin-top: 2px;
+    }
+
+    .sub-block-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.1rem;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      color: #ffffff;
+    }
+
+    .icon-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(168, 85, 247, 0.18);
+      border: 1px solid var(--border-neon);
+      color: var(--neon-violet);
+      margin-bottom: 0.85rem;
+    }
+
+    .icon-badge.challenge {
+      background: rgba(217, 70, 239, 0.14);
+      border-color: rgba(232, 121, 249, 0.45);
+      color: #f0abfc;
+    }
+
+    .card-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 0.4rem;
+    }
+
+    .card-text {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .checklist {
+      list-style: none;
+      display: grid;
+      gap: 0.8rem;
+    }
+
+    .checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      background: rgba(24, 12, 46, 0.65);
+      border: 1px solid var(--border-subtle);
+      padding: 0.88rem 1rem;
+      border-radius: 12px;
+      color: var(--text-main);
+      font-size: 0.95rem;
+    }
+
+    .check-bullet {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--neon-violet);
+      box-shadow: 0 0 10px var(--neon-violet);
+      margin-top: 0.45rem;
+      flex-shrink: 0;
+    }
+
+    .conclusion-box {
+      background: linear-gradient(135deg, rgba(59, 7, 100, 0.48), rgba(18, 9, 34, 0.92));
+      border: 1px solid var(--border-neon);
+      border-radius: var(--radius-lg);
+      padding: clamp(1.5rem, 4vw, 2.4rem);
+      box-shadow: var(--shadow-neon);
+    }
+
+    .conclusion-box p {
+      font-size: 1.04rem;
+      color: var(--text-main);
+      margin-bottom: 1rem;
+    }
+
+    .conclusion-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    .source-note {
+      margin-top: 1.35rem;
+      padding: 1rem 1.25rem;
+      border-radius: var(--radius-md);
+      background: rgba(168, 85, 247, 0.1);
+      border-left: 3px solid var(--neon-violet);
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .back-to-top {
+      position: fixed;
+      right: 1.15rem;
+      bottom: 1.25rem;
+      z-index: 950;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--purple-mid), var(--neon-glow));
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 0 20px rgba(192, 132, 252, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .back-to-top:hover {
+      transform: translateY(-3px) scale(1.06);
+      box-shadow: 0 0 28px rgba(217, 70, 239, 0.8);
+    }
+
+    footer {
+      border-top: 1px solid var(--border-neon);
+      background: rgba(7, 4, 14, 0.95);
+      padding: 1.85rem 0 2.2rem;
+      text-align: center;
+    }
+
+    .footer-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--neon-violet);
+      letter-spacing: 0.05em;
+      margin-bottom: 0.45rem;
+    }
+
+    .footer-phrase {
+      color: var(--text-main);
+      font-size: 0.96rem;
+      font-style: italic;
+      max-width: 680px;
+      margin: 0 auto 0.65rem;
+    }
+
+    .footer-meta {
+      color: var(--text-dim);
+      font-size: 0.83rem;
+    }
+
+    svg.scene-art {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="stage-progress" id="stageProgress"></div>
+  <div class="ambient-bg"></div>
+  <div class="grid-overlay"></div>
+
+  <!-- Menú de navegación -->
+  <header>
+    <div class="nav-container">
+      <button type="button" class="brand" data-go-index="0" style="background:none;border:none;">
+        <span class="brand-dot"></span>
+        <span>IA • EDUCACIÓN</span>
+      </button>
+
+      <nav aria-label="Navegación por apartados">
+        <ul class="nav-links" id="navLinks">
+          <li><button type="button" class="nav-item active" data-go-index="0">Inicio</button></li>
+          <li><button type="button" class="nav-item" data-go-index="1">¿Qué es?</button></li>
+          <li><button type="button" class="nav-item" data-go-index="2">Tendencia</button></li>
+          <li><button type="button" class="nav-item" data-go-index="3">Ecuador</button></li>
+          <li><button type="button" class="nav-item" data-go-index="4">Estadísticas</button></li>
+          <li><button type="button" class="nav-item" data-go-index="5">Beneficios y Retos</button></li>
+          <li><button type="button" class="nav-item" data-go-index="6">Uso Responsable</button></li>
+          <li><button type="button" class="nav-item" data-go-index="7">Conclusión</button></li>
+          <li><button type="button" class="nav-item" data-go-index="8">Fuentes</button></li>
+        </ul>
+      </nav>
+
+      <button type="button" class="menu-toggle" id="menuToggle" aria-label="Abrir o cerrar menú de navegación" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+
+    <div class="mobile-drawer" id="mobileDrawer">
+      <button type="button" class="active" data-go-index="0">Portada / Inicio</button>
+      <button type="button" data-go-index="1">1. ¿Qué es la inteligencia artificial?</button>
+      <button type="button" data-go-index="2">2. ¿Por qué es una tendencia?</button>
+      <button type="button" data-go-index="3">3. Impacto de la IA en Ecuador</button>
+      <button type="button" data-go-index="4">4. Datos y estadísticas</button>
+      <button type="button" data-go-index="5">5. Beneficios y desafíos</button>
+      <button type="button" data-go-index="6">6. Uso responsable de la IA</button>
+      <button type="button" data-go-index="7">7. Conclusión</button>
+      <button type="button" data-go-index="8">8. Fuentes de información</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="container" style="padding-top: 1.5rem;">
+      <div class="stage-toolbar">
+        <span class="stage-counter" id="stageCounter">APARTADO 1 DE 9 • PORTADA</span>
+        <div class="stage-dots" id="stageDots" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <!-- 0: PORTADA -->
+    <section class="view-panel active" data-panel-index="0" data-panel-label="PORTADA">
+      <div class="container">
+        <div class="hero-grid">
+          <div>
+            <span class="badge-pill">Proyecto Escolar • Tecnología e Innovación</span>
+            <h1 class="hero-title">INTELIGENCIA ARTIFICIAL EN LA EDUCACIÓN</h1>
+            <p class="hero-subtitle">
+              Explora cada apartado paso a paso: cada vez que pulses el botón avanzarás al siguiente tema sin tener que desplazarte por una página larga.
+            </p>
+            <div class="hero-actions">
+              <button type="button" class="btn-neon" id="heroExploreBtn">
+                <span id="heroExploreLabel">Comenzar a explorar</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                  <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+              </button>
+              <button type="button" class="btn-ghost" data-go-index="4">Ir directo a estadísticas</button>
+            </div>
+          </div>
+
+          <div class="visual-frame">
+            <div class="visual-inner">
+              <svg class="scene-art" viewBox="0 0 640 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustración futurista de estudiantes interactuando con inteligencia artificial">
+                <defs>
+                  <linearGradient id="heroSky" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#1a0936" />
+                    <stop offset="55%" stop-color="#2d0f57" />
+                    <stop offset="100%" stop-color="#0b0617" />
+                  </linearGradient>
+                  <radialGradient id="holoGlow" cx="50%" cy="45%" r="50%">
+                    <stop offset="0%" stop-color="#e879f9" stop-opacity="0.65" />
+                    <stop offset="50%" stop-color="#a855f7" stop-opacity="0.28" />
+                    <stop offset="100%" stop-color="#7e22ce" stop-opacity="0" />
+                  </radialGradient>
+                  <linearGradient id="neonLine" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#c084fc" />
+                    <stop offset="100%" stop-color="#f0abfc" />
+                  </linearGradient>
+                </defs>
+                <rect width="640" height="430" fill="url(#heroSky)" />
+                <circle cx="330" cy="185" r="165" fill="url(#holoGlow)" />
+                <path d="M0 345 L640 345 M0 370 L640 370 M0 400 L640 400" stroke="#a855f7" stroke-opacity="0.25" stroke-width="1" />
+                <path d="M90 430 L210 330 M210 430 L270 330 M320 430 L320 330 M430 430 L370 330 M550 430 L430 330" stroke="#c084fc" stroke-opacity="0.2" stroke-width="1" />
+                <ellipse cx="330" cy="175" rx="92" ry="92" fill="none" stroke="url(#neonLine)" stroke-width="2" stroke-dasharray="8 6" />
+                <ellipse cx="330" cy="175" rx="64" ry="64" fill="rgba(168, 85, 247, 0.16)" stroke="#e879f9" stroke-width="1.5" />
+                <path d="M330 128 L370 151 L370 199 L330 222 L290 199 L290 151 Z" fill="rgba(59, 7, 100, 0.7)" stroke="#f0abfc" stroke-width="2" />
+                <circle cx="330" cy="175" r="16" fill="#d946ef" />
+                <circle cx="330" cy="175" r="7" fill="#ffffff" />
+                <line x1="215" y1="120" x2="290" y2="155" stroke="#c084fc" stroke-width="1.5" stroke-dasharray="4 4" />
+                <line x1="450" y1="115" x2="370" y2="155" stroke="#c084fc" stroke-width="1.5" stroke-dasharray="4 4" />
+                <line x1="225" y1="245" x2="290" y2="195" stroke="#e879f9" stroke-width="1.5" stroke-dasharray="4 4" />
+                <line x1="445" y1="250" x2="370" y2="195" stroke="#e879f9" stroke-width="1.5" stroke-dasharray="4 4" />
+                <circle cx="215" cy="120" r="6" fill="#c084fc" />
+                <circle cx="450" cy="115" r="6" fill="#f0abfc" />
+                <circle cx="225" cy="245" r="6" fill="#e879f9" />
+                <circle cx="445" cy="250" r="6" fill="#c084fc" />
+                <circle cx="150" cy="235" r="24" fill="#2e1065" stroke="#c084fc" stroke-width="2" />
+                <path d="M106 345 C106 290, 194 290, 194 345 Z" fill="#1e0b42" stroke="#a855f7" stroke-width="2" />
+                <rect x="172" y="282" width="66" height="44" rx="6" fill="#130729" stroke="#e879f9" stroke-width="1.8" />
+                <line x1="182" y1="296" x2="226" y2="296" stroke="#c084fc" stroke-width="2" />
+                <line x1="182" y1="308" x2="214" y2="308" stroke="#f0abfc" stroke-width="2" />
+                <circle cx="505" cy="238" r="24" fill="#2e1065" stroke="#e879f9" stroke-width="2" />
+                <path d="M461 345 C461 292, 549 292, 549 345 Z" fill="#1e0b42" stroke="#c084fc" stroke-width="2" />
+                <rect x="415" y="284" width="66" height="44" rx="6" fill="#130729" stroke="#c084fc" stroke-width="1.8" />
+                <line x1="425" y1="298" x2="469" y2="298" stroke="#f0abfc" stroke-width="2" />
+                <line x1="425" y1="310" x2="458" y2="310" stroke="#c084fc" stroke-width="2" />
+                <rect x="36" y="42" width="150" height="32" rx="8" fill="rgba(24, 12, 46, 0.85)" stroke="#c084fc" stroke-width="1.2" />
+                <text x="111" y="63" text-anchor="middle" fill="#f5f3ff" font-family="Orbitron, sans-serif" font-size="11" font-weight="700">APRENDIZAJE 24/7</text>
+                <rect x="454" y="42" width="150" height="32" rx="8" fill="rgba(24, 12, 46, 0.85)" stroke="#e879f9" stroke-width="1.2" />
+                <text x="529" y="63" text-anchor="middle" fill="#f5f3ff" font-family="Orbitron, sans-serif" font-size="11" font-weight="700">AULA DIGITAL</text>
+              </svg>
+              <div class="visual-caption">
+                <span>Estudiantes y sistemas inteligentes conectados</span>
+                <span class="tag-chip">FUTURO EDUCATIVO</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-nav-row">
+          <span class="card-text">Pulsa el botón para pasar al siguiente apartado.</span>
+          <button type="button" class="btn-neon" data-next-step>Siguiente apartado →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1: ¿QUÉ ES LA INTELIGENCIA ARTIFICIAL? -->
+    <section class="view-panel" data-panel-index="1" data-panel-label="¿QUÉ ES LA IA?">
+      <div class="container">
+        <div class="split-grid">
+          <div>
+            <div class="section-header">
+              <span class="section-kicker">Sección 01 • Fundamentos</span>
+              <h2 class="section-title">¿Qué es la inteligencia artificial?</h2>
+            </div>
+            <div class="glass-card">
+              <p class="card-text" style="font-size: 1.02rem; margin-bottom: 1rem;">
+                La <strong>inteligencia artificial (IA)</strong> es una rama de la informática que crea programas y sistemas capaces de realizar tareas que normalmente requieren inteligencia humana, como reconocer patrones, comprender lenguaje, analizar información, resolver problemas o generar respuestas.
+              </p>
+              <p class="card-text" style="font-size: 1.02rem; margin-bottom: 1rem;">
+                Para estudiantes de bachillerato, es útil entenderla como un conjunto de modelos matemáticos y algoritmos entrenados con grandes cantidades de datos. No «siente» ni «piensa» como una persona, sino que aprende relaciones estadísticas y reglas para ofrecer soluciones rápidas y útiles.
+              </p>
+              <p class="card-text" style="font-size: 1.02rem;">
+                Hoy la encontramos en asistentes virtuales, traductores automáticos, plataformas de estudio adaptativo, buscadores inteligentes y herramientas que resumen textos o explican conceptos paso a paso.
+              </p>
+            </div>
+          </div>
+
+          <div class="split-media">
+            <div class="visual-frame">
+              <div class="visual-inner">
+                <svg class="scene-art" viewBox="0 0 560 390" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustración de un robot de inteligencia artificial con luces violeta neón">
+                  <defs>
+                    <linearGradient id="botGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#3b0764" />
+                      <stop offset="100%" stop-color="#120826" />
+                    </linearGradient>
+                    <linearGradient id="visorGrad" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stop-color="#a855f7" />
+                      <stop offset="50%" stop-color="#e879f9" />
+                      <stop offset="100%" stop-color="#c084fc" />
+                    </linearGradient>
+                  </defs>
+                  <rect width="560" height="390" fill="#0d071c" />
+                  <circle cx="280" cy="185" r="145" fill="rgba(168, 85, 247, 0.16)" />
+                  <line x1="280" y1="45" x2="280" y2="85" stroke="#e879f9" stroke-width="3" />
+                  <circle cx="280" cy="40" r="10" fill="#d946ef" />
+                  <circle cx="280" cy="40" r="17" fill="none" stroke="#c084fc" stroke-width="1.5" stroke-dasharray="3 3" />
+                  <rect x="175" y="85" width="210" height="145" rx="34" fill="url(#botGrad)" stroke="#c084fc" stroke-width="2.5" />
+                  <rect x="150" y="130" width="25" height="55" rx="8" fill="#581c87" stroke="#e879f9" stroke-width="2" />
+                  <rect x="385" y="130" width="25" height="55" rx="8" fill="#581c87" stroke="#e879f9" stroke-width="2" />
+                  <rect x="200" y="115" width="160" height="82" rx="18" fill="#07040e" stroke="url(#visorGrad)" stroke-width="2" />
+                  <circle cx="245" cy="154" r="15" fill="rgba(192, 132, 252, 0.25)" stroke="#f0abfc" stroke-width="2" />
+                  <circle cx="245" cy="154" r="7" fill="#ffffff" />
+                  <circle cx="315" cy="154" r="15" fill="rgba(192, 132, 252, 0.25)" stroke="#f0abfc" stroke-width="2" />
+                  <circle cx="315" cy="154" r="7" fill="#ffffff" />
+                  <path d="M250 182 Q265 174 280 182 T310 182" fill="none" stroke="#e879f9" stroke-width="2.5" stroke-linecap="round" />
+                  <rect x="252" y="230" width="56" height="24" rx="6" fill="#2e1065" stroke="#a855f7" stroke-width="2" />
+                  <path d="M185 254 L375 254 L395 355 L165 355 Z" fill="url(#botGrad)" stroke="#c084fc" stroke-width="2.5" />
+                  <rect x="225" y="278" width="110" height="52" rx="12" fill="#090512" stroke="#e879f9" stroke-width="1.6" />
+                  <circle cx="255" cy="304" r="8" fill="#c084fc" />
+                  <line x1="275" y1="296" x2="318" y2="296" stroke="#f0abfc" stroke-width="2.5" />
+                  <line x1="275" y1="312" x2="305" y2="312" stroke="#a855f7" stroke-width="2.5" />
+                </svg>
+                <div class="visual-caption">
+                  <span>Asistente robótico y procesamiento inteligente</span>
+                  <span class="tag-chip">IA APLICADA</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-nav-row">
+          <button type="button" class="btn-ghost" data-prev-step>← Apartado anterior</button>
+          <button type="button" class="btn-neon" data-next-step>Siguiente apartado →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2: ¿POR QUÉ ES UNA TENDENCIA? -->
+    <section class="view-panel" data-panel-index="2" data-panel-label="TENDENCIA">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Sección 02 • Transformación Global</span>
+          <h2 class="section-title">¿Por qué es una tendencia?</h2>
+          <p class="section-lead">
+            La inteligencia artificial se ha convertido en una tendencia mundial porque acelera el acceso a la información, personaliza el aprendizaje y está presente en actividades cotidianas.
+          </p>
+        </div>
+
+        <div class="cards-grid-3">
+          <div class="glass-card">
+            <div class="icon-badge">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                <path d="M2 17l10 5 10-5"></path>
+                <path d="M2 12l10 5 10-5"></path>
+              </svg>
+            </div>
+            <h3 class="card-title">Aprendizaje a tu propio ritmo</h3>
+            <p class="card-text">
+              Permite repasar temas difíciles, practicar ejercicios y recibir explicaciones adaptadas al nivel de cada estudiante, sin esperar a que termine la clase.
+            </p>
+          </div>
+
+          <div class="glass-card">
+            <div class="icon-badge">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+                <line x1="8" y1="21" x2="16" y2="21"></line>
+                <line x1="12" y1="17" x2="12" y2="21"></line>
+              </svg>
+            </div>
+            <h3 class="card-title">Nuevas formas de crear</h3>
+            <p class="card-text">
+              Apoya la lluvia de ideas, la organización de apuntes, la traducción de idiomas y la creación de esquemas o proyectos digitales de forma ágil.
+            </p>
+          </div>
+
+          <div class="glass-card">
+            <div class="icon-badge">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </div>
+            <h3 class="card-title">Impacto en la vida diaria</h3>
+            <p class="card-text">
+              Está integrada en mapas, recomendaciones de contenido, cámaras de teléfonos, filtros de seguridad y herramientas de trabajo en casi todos los sectores.
+            </p>
+          </div>
+        </div>
+
+        <div class="step-nav-row">
+          <button type="button" class="btn-ghost" data-prev-step>← Apartado anterior</button>
+          <button type="button" class="btn-neon" data-next-step>Siguiente apartado →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3: IMPACTO DE LA IA EN ECUADOR -->
+    <section class="view-panel" data-panel-index="3" data-panel-label="IMPACTO EN ECUADOR">
+      <div class="container">
+        <div class="split-grid reverse">
+          <div>
+            <div class="section-header">
+              <span class="section-kicker">Sección 03 • Contexto Nacional</span>
+              <h2 class="section-title">Impacto de la IA en Ecuador</h2>
+            </div>
+            <div class="glass-card">
+              <p class="card-text" style="font-size: 1.01rem; margin-bottom: 1rem;">
+                En Ecuador, la inteligencia artificial está ganando espacio rápidamente entre estudiantes de secundaria, docentes y universitarios como apoyo para tareas, investigación inicial y preparación académica.
+              </p>
+              <p class="card-text" style="font-size: 1.01rem; margin-bottom: 1rem;">
+                <strong>Beneficios y oportunidades:</strong> facilita el acceso a explicaciones claras en español, impulsa la alfabetización digital juvenil y ofrece recursos gratuitos o accesibles desde teléfonos móviles para reforzar materias.
+              </p>
+              <p class="card-text" style="font-size: 1.01rem;">
+                <strong>Desafíos en el país:</strong> persisten brechas de conectividad y acceso a dispositivos entre zonas urbanas y rurales, además de la necesidad de capacitar a docentes y estudiantes en el uso ético y crítico de estas herramientas.
+              </p>
+            </div>
+          </div>
+
+          <div class="split-media">
+            <div class="visual-frame">
+              <div class="visual-inner">
+                <svg class="scene-art" viewBox="0 0 560 390" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustración de educación digital y aprendizaje tecnológico con pantallas y conexiones">
+                  <defs>
+                    <linearGradient id="eduScreen" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#2e1065" />
+                      <stop offset="100%" stop-color="#130829" />
+                    </linearGradient>
+                  </defs>
+                  <rect width="560" height="390" fill="#0b0618" />
+                  <circle cx="280" cy="190" r="155" fill="rgba(217, 70, 239, 0.12)" />
+                  <rect x="115" y="65" width="330" height="205" rx="16" fill="url(#eduScreen)" stroke="#c084fc" stroke-width="2.5" />
+                  <rect x="132" y="84" width="296" height="166" rx="10" fill="#07040e" stroke="rgba(192, 132, 252, 0.35)" stroke-width="1.2" />
+                  <rect x="152" y="106" width="115" height="14" rx="4" fill="#a855f7" />
+                  <rect x="152" y="132" width="145" height="8" rx="4" fill="rgba(196, 181, 253, 0.45)" />
+                  <rect x="152" y="148" width="125" height="8" rx="4" fill="rgba(196, 181, 253, 0.35)" />
+                  <rect x="152" y="212" width="22" height="24" rx="3" fill="#7e22ce" />
+                  <rect x="182" y="198" width="22" height="38" rx="3" fill="#a855f7" />
+                  <rect x="212" y="182" width="22" height="54" rx="3" fill="#c084fc" />
+                  <rect x="242" y="168" width="22" height="68" rx="3" fill="#e879f9" />
+                  <circle cx="355" cy="152" r="36" fill="rgba(168, 85, 247, 0.14)" stroke="#e879f9" stroke-width="2" />
+                  <circle cx="355" cy="152" r="12" fill="#d946ef" />
+                  <circle cx="335" cy="134" r="5" fill="#ffffff" />
+                  <circle cx="375" cy="134" r="5" fill="#ffffff" />
+                  <circle cx="355" cy="176" r="5" fill="#ffffff" />
+                  <path d="M75 272 L485 272 L512 296 L48 296 Z" fill="#2e1065" stroke="#c084fc" stroke-width="2" />
+                  <rect x="38" y="105" width="96" height="44" rx="10" fill="rgba(25, 12, 48, 0.92)" stroke="#e879f9" stroke-width="1.5" />
+                  <text x="86" y="132" text-anchor="middle" fill="#f5f3ff" font-family="Orbitron, sans-serif" font-size="10" font-weight="700">AULA 4.0</text>
+                  <rect x="426" y="175" width="98" height="44" rx="10" fill="rgba(25, 12, 48, 0.92)" stroke="#c084fc" stroke-width="1.5" />
+                  <text x="475" y="202" text-anchor="middle" fill="#f5f3ff" font-family="Orbitron, sans-serif" font-size="10" font-weight="700">RED STEM</text>
+                </svg>
+                <div class="visual-caption">
+                  <span>Entornos digitales de aprendizaje y tecnología</span>
+                  <span class="tag-chip">ECUADOR</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-nav-row">
+          <button type="button" class="btn-ghost" data-prev-step>← Apartado anterior</button>
+          <button type="button" class="btn-neon" data-next-step>Siguiente apartado →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4: DATOS Y ESTADÍSTICAS -->
+    <section class="view-panel" data-panel-index="4" data-panel-label="DATOS Y ESTADÍSTICAS">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Sección 04 • Evidencia de Investigación</span>
+          <h2 class="section-title">Datos y estadísticas</h2>
+          <p class="section-lead">
+            Indicadores recopilados de estudios académicos específicos que muestran cómo se emplean herramientas de inteligencia artificial en contextos educativos.
+          </p>
+        </div>
+
+        <div class="cards-grid-3">
+          <div class="glass-card">
+            <div class="stat-number">61,2 %</div>
+            <div class="stat-label">Uso de ChatGPT en estudio ecuatoriano</div>
+            <p class="stat-desc">
+              Porcentaje de uso reportado de ChatGPT dentro de la muestra analizada en un estudio académico ecuatoriano.
+            </p>
+          </div>
+
+          <div class="glass-card">
+            <div class="stat-number">318</div>
+            <div class="stat-label">Estudiantes en estudio en Imbabura</div>
+            <p class="stat-desc">
+              Tamaño de la muestra estudiantil contemplada en una investigación realizada en la provincia de Imbabura.
+            </p>
+          </div>
+
+          <div class="glass-card">
+            <div class="stat-number">90 %</div>
+            <div class="stat-label">Uso ocasional en muestra universitaria</div>
+            <p class="stat-desc">
+              Porcentaje de uso ocasional de IA registrado en una muestra universitaria específica conformada por 20 estudiantes.
+            </p>
+          </div>
+        </div>
+
+        <div class="disclaimer-box" role="note">
+          <svg class="disclaimer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <div>
+            <strong>Nota aclaratoria importante:</strong> Estos datos corresponden a <strong>estudios específicos</strong> y muestras acotadas (como una muestra universitaria de 20 estudiantes o un estudio en Imbabura), por lo que <strong>no representan porcentajes de toda la población ecuatoriana</strong>.
+          </div>
+        </div>
+
+        <div class="step-nav-row">
+          <button type="button" class="btn-ghost" data-prev-step>← Apartado anterior</button>
+          <button type="button" class="btn-neon" data-next-step>Siguiente apartado →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5: BENEFICIOS Y DESAFÍOS -->
+    <section class="view-panel" data-panel-index="5" data-panel-label="BENEFICIOS Y DESAFÍOS">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Sección 05 • Balance Crítico</span>
+          <h2 class="section-title">Beneficios y desafíos</h2>
+          <p class="section-lead">
+            Conocer tanto las ventajas como las limitaciones de la inteligencia artificial ayuda a tomar decisiones inteligentes al estudiar.
+          </p>
+        </div>
+
+        <h3 class="sub-block-title">
+          <span class="tag-chip">BENEFICIOS</span>
+          <span>Ventajas para el estudio y el aprendizaje</span>
+        </h3>
+
+        <div class="cards-grid-2" style="margin-bottom: 1.8rem;">
+          <div class="glass-card">
+            <div class="icon-badge">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </div>
+            <h4 class="card-title">Ayuda a investigar</h4>
+            <p class="card-text">
+              Orienta sobre temas clave, ayuda a delimitar ideas iniciales y sugiere enfoques para profundizar en fuentes confiables.
+            </p>
+          </div>
+
+          <div class="glass-card">
+            <div class="icon-badge">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+              </svg>
+            </div>
+            <h4 class="card-title">Facilita el aprendizaje</h4>
+            <p class="card-text">
+              Transforma conceptos complejos en ejemplos sencillos, resúmenes estructurados o analogías fáciles de recordar.
+            </p>
+          </div>
+
+          <div class="glass-card">
+            <div class="icon-badge">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+            </div>
+            <h4 class="card-title">Ahorra tiempo</h4>
+            <p class="card-text">
+              Agiliza tareas repetitivas como ordenar notas, estructurar borradores o generar preguntas de práctica para exámenes.
+            </p>
+          </div>
+
+          <div class="glass-card">
+            <div class="icon-badge">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              </svg>
+            </div>
+            <h4 class="card-title">Permite resolver dudas</h4>
+            <p class="card-text">
+              Ofrece explicaciones inmediatas cuando no entiendes un paso de un ejercicio o un concepto durante tus horas de estudio.
+            </p>
+          </div>
+        </div>
+
+        <h3 class="sub-block-title">
+          <span class="tag-chip" style="color:#f0abfc; border-color:rgba(232,121,249,0.45); background:rgba(217,70,239,0.14);">DESAFÍOS</span>
+          <span>Riesgos y limitaciones que debemos vigilar</span>
+        </h3>
+
+        <div class="cards-grid-2">
+          <div class="glass-card">
+            <div class="icon-badge challenge">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+            </div>
+            <h4 class="card-title">Puede generar dependencia</h4>
+            <p class="card-text">
+              Copiar respuestas sin analizarlas debilita la memoria, el esfuerzo personal y la capacidad de resolver problemas por cuenta propia.
+            </p>
+          </div>
+
+          <div class="glass-card">
+            <div class="icon-badge challenge">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="15" y1="9" x2="9" y2="15"></line>
+                <line x1="9" y1="9" x2="15" y2="15"></line>
+              </svg>
+            </div>
+            <h4 class="card-title">Puede proporcionar información incorrecta</h4>
+            <p class="card-text">
+              Los sistemas de IA pueden cometer errores, inventar datos o dar respuestas imprecisas; por ello siempre se debe verificar lo que generan.
+            </p>
+          </div>
+        </div>
+
+        <div class="step-nav-row">
+          <button type="button" class="btn-ghost" data-prev-step>← Apartado anterior</button>
+          <button type="button" class="btn-neon" data-next-step>Siguiente apartado →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6: USO RESPONSABLE DE LA IA -->
+    <section class="view-panel" data-panel-index="6" data-panel-label="USO RESPONSABLE">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Sección 06 • Ética y Autonomía</span>
+          <h2 class="section-title">Uso responsable de la IA</h2>
+          <p class="section-lead">
+            La inteligencia artificial es un apoyo, no un reemplazo de tu mente. Usarla bien significa mantener tu criterio, curiosidad y honestidad académica.
+          </p>
+        </div>
+
+        <div class="glass-card">
+          <ul class="checklist">
+            <li>
+              <span class="check-bullet"></span>
+              <span><strong>Piensa primero por ti mismo:</strong> intenta resolver el problema o redactar tus propias ideas antes de pedir ayuda a una herramienta de IA.</span>
+            </li>
+            <li>
+              <span class="check-bullet"></span>
+              <span><strong>Investiga y contrasta:</strong> verifica los datos, fechas, fórmulas y afirmaciones en libros, clases, sitios oficiales o fuentes académicas confiables.</span>
+            </li>
+            <li>
+              <span class="check-bullet"></span>
+              <span><strong>Aprende el proceso, no solo el resultado:</strong> pide que te expliquen el «porqué» y el «cómo» en lugar de quedarte con una respuesta final sin comprenderla.</span>
+            </li>
+            <li>
+              <span class="check-bullet"></span>
+              <span><strong>Cuida la integridad escolar:</strong> respeta las normas de tu institución y usa la IA como tutor o asistente de estudio, no para suplantar tu propio trabajo.</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="step-nav-row">
+          <button type="button" class="btn-ghost" data-prev-step>← Apartado anterior</button>
+          <button type="button" class="btn-neon" data-next-step>Siguiente apartado →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7: CONCLUSIÓN -->
+    <section class="view-panel" data-panel-index="7" data-panel-label="CONCLUSIÓN">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Sección 07 • Reflexión Final</span>
+          <h2 class="section-title">Conclusión</h2>
+        </div>
+
+        <div class="conclusion-box">
+          <p>
+            La inteligencia artificial en la educación representa una oportunidad valiosa para acercar el conocimiento, estimular la curiosidad y apoyar el aprendizaje de los estudiantes en un mundo cada vez más digital.
+          </p>
+          <p>
+            Sin embargo, su verdadero valor depende de cómo la utilicemos: cuando combinamos la velocidad y versatilidad de la tecnología con el pensamiento crítico, la lectura, la investigación y el esfuerzo personal, la IA se convierte en una aliada para crecer y no en un atajo que limita nuestro potencial.
+          </p>
+        </div>
+
+        <div class="step-nav-row">
+          <button type="button" class="btn-ghost" data-prev-step>← Apartado anterior</button>
+          <button type="button" class="btn-neon" data-next-step>Siguiente apartado →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8: FUENTES DE INFORMACIÓN -->
+    <section class="view-panel" data-panel-index="8" data-panel-label="FUENTES DE INFORMACIÓN">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Sección 08 • Referencias Institucionales</span>
+          <h2 class="section-title">Fuentes de información</h2>
+          <p class="section-lead">
+            Instituciones y referencias consideradas en el marco del proyecto escolar:
+          </p>
+        </div>
+
+        <div class="cards-grid-3">
+          <div class="glass-card">
+            <h3 class="card-title">UNESCO</h3>
+            <p class="card-text">
+              Organización de las Naciones Unidas para la Educación, la Ciencia y la Cultura. Referencia institucional sobre políticas educativas, ética y orientaciones para el uso de la inteligencia artificial en la educación.
+            </p>
+          </div>
+
+          <div class="glass-card">
+            <h3 class="card-title">Universidad Nacional de Educación (UNAE)</h3>
+            <p class="card-text">
+              Institución de educación superior pública del Ecuador enfocada en la formación docente y la innovación pedagógica.
+            </p>
+          </div>
+
+          <div class="glass-card">
+            <h3 class="card-title">Universidad Técnica del Norte (UTN)</h3>
+            <p class="card-text">
+              Institución de educación superior pública del Ecuador ubicada en Ibarra, provincia de Imbabura, vinculada a investigación académica y formación tecnológica.
+            </p>
+          </div>
+        </div>
+
+        <div class="source-note">
+          <strong>Verificación de fuentes:</strong> No se incluyen enlaces ni citas de estudios específicos que no hayan sido verificados directamente en esta sesión. Para citar un artículo o informe concreto en tu trabajo escrito, consulta directamente el catálogo o repositorio oficial de la institución correspondiente.
+        </div>
+
+        <div class="step-nav-row">
+          <button type="button" class="btn-ghost" data-prev-step>← Apartado anterior</button>
+          <button type="button" class="btn-neon" data-go-index="0">Volver a la portada ↑</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Botón flotante para volver al inicio -->
+  <button type="button" class="back-to-top" id="backToTop" aria-label="Volver al inicio" title="Volver al inicio">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="18 15 12 9 6 15"></polyline>
+    </svg>
+  </button>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <p class="footer-title">INTELIGENCIA ARTIFICIAL EN LA EDUCACIÓN</p>
+      <p class="footer-phrase">«La tecnología impulsa el camino, pero el pensamiento crítico y la curiosidad humana le dan sentido.»</p>
+      <p class="footer-meta">Proyecto Escolar • Navegación por apartados • Compatible con Android, tablet y PC</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const panels = Array.from(document.querySelectorAll(".view-panel"));
+      const navButtons = Array.from(document.querySelectorAll("#navLinks button.nav-item"));
+      const mobileButtons = Array.from(document.querySelectorAll("#mobileDrawer button"));
+      const menuToggle = document.getElementById("menuToggle");
+      const mobileDrawer = document.getElementById("mobileDrawer");
+      const backToTop = document.getElementById("backToTop");
+      const stageCounter = document.getElementById("stageCounter");
+      const stageProgress = document.getElementById("stageProgress");
+      const stageDotsContainer = document.getElementById("stageDots");
+      const heroExploreBtn = document.getElementById("heroExploreBtn");
+      const heroExploreLabel = document.getElementById("heroExploreLabel");
+
+      const total = panels.length;
+      let currentIndex = 0;
+
+      // Crear indicadores de barra por apartado
+      const dotButtons = panels.map((_, idx) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "stage-dot-btn" + (idx === 0 ? " active" : "");
+        dot.title = `Ir al apartado ${idx + 1}`;
+        dot.addEventListener("click", () => showPanel(idx));
+        stageDotsContainer.appendChild(dot);
+        return dot;
+      });
+
+      function updateHeroButtonText() {
+        if (!heroExploreLabel) return;
+        const nextIdx = currentIndex + 1;
+        if (nextIdx < total) {
+          const nextLabel = panels[nextIdx].getAttribute("data-panel-label") || `APARTADO ${nextIdx + 1}`;
+          heroExploreLabel.textContent = currentIndex === 0
+            ? "Comenzar a explorar"
+            : `Siguiente: ${nextLabel}`;
+        } else {
+          heroExploreLabel.textContent = "Volver al inicio";
+        }
+      }
+
+      function showPanel(index) {
+        const targetIndex = ((index % total) + total) % total;
+        currentIndex = targetIndex;
+
+        panels.forEach((panel, idx) => {
+          panel.classList.toggle("active", idx === currentIndex);
+        });
+
+        navButtons.forEach((btn) => {
+          const idx = Number(btn.getAttribute("data-go-index"));
+          btn.classList.toggle("active", idx === currentIndex);
+        });
+
+        mobileButtons.forEach((btn) => {
+          const idx = Number(btn.getAttribute("data-go-index"));
+          btn.classList.toggle("active", idx === currentIndex);
+        });
+
+        dotButtons.forEach((dot, idx) => {
+          dot.classList.toggle("active", idx === currentIndex);
+        });
+
+        const label = panels[currentIndex].getAttribute("data-panel-label") || "";
+        if (stageCounter) {
+          stageCounter.textContent = `APARTADO ${currentIndex + 1} DE ${total} • ${label}`;
+        }
+
+        if (stageProgress) {
+          const pct = ((currentIndex + 1) / total) * 100;
+          stageProgress.style.width = `${pct}%`;
+        }
+
+        updateHeroButtonText();
+
+        if (mobileDrawer) {
+          mobileDrawer.classList.remove("open");
+          if (menuToggle) menuToggle.setAttribute("aria-expanded", "false");
+        }
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      // Botón principal de portada: cada pulsación lleva a un apartado distinto
+      if (heroExploreBtn) {
+        heroExploreBtn.addEventListener("click", () => {
+          if (currentIndex < total - 1) {
+            showPanel(currentIndex + 1);
+          } else {
+            showPanel(0);
+          }
+        });
+      }
+
+      // Botones con data-go-index
+      document.querySelectorAll("[data-go-index]").forEach((el) => {
+        el.addEventListener("click", () => {
+          const idx = Number(el.getAttribute("data-go-index"));
+          showPanel(idx);
+        });
+      });
+
+      // Botones siguiente / anterior en cada apartado
+      document.querySelectorAll("[data-next-step]").forEach((el) => {
+        el.addEventListener("click", () => {
+          showPanel(currentIndex + 1);
+        });
+      });
+
+      document.querySelectorAll("[data-prev-step]").forEach((el) => {
+        el.addEventListener("click", () => {
+          showPanel(currentIndex - 1);
+        });
+      });
+
+      // Menú móvil
+      if (menuToggle && mobileDrawer) {
+        menuToggle.addEventListener("click", () => {
+          const isOpen = mobileDrawer.classList.toggle("open");
+          menuToggle.setAttribute("aria-expanded", String(isOpen));
+        });
+      }
+
+      // Botón volver al inicio (regresa al apartado 0 / portada)
+      if (backToTop) {
+        backToTop.addEventListener("click", () => {
+          showPanel(0);
+        });
+      }
+
+      updateHeroButtonText();
+    })();
+  </script>
+</body>
+</html>
